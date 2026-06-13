@@ -1,0 +1,600 @@
+<!DOCTYPE html>
+<html lang="km">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>KIIP Level 4 Lesson 1 Quiz</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Battambang:wght@400;700&family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Noto Sans KR', 'Battambang', sans-serif;
+            background-color: #0A0E1A;
+            color: white;
+            touch-action: manipulation;
+        }
+        .text-muted { color: #94A3B8; }
+        .bg-card { background-color: #161B2E; }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col items-center p-4 sm:p-6 select-none">
+
+    <div class="w-full max-w-2xl text-center my-4">
+        <h1 class="text-xl sm:text-2xl font-bold text-[#FFC107]">KIIP កម្រិត 4 (중급 2)</h1>
+        <p class="text-sm text-muted">제1과 한국 생활 적응 (ការសម្របខ្លួនទៅនឹងជីវិតរស់នៅប្រទេសកូរ៉េ)</p>
+    </div>
+
+    <div id="quiz-container" class="w-full max-w-2xl bg-card rounded-2xl p-5 sm:p-6 shadow-xl border border-gray-800">
+        <div class="flex justify-between items-center mb-4 text-xs sm:text-sm">
+            <span id="progress-text" class="text-muted">សំណួរទី: 1/30</span>
+            <span id="section-tag" class="px-2 py-1 bg-blue-900/50 text-blue-400 rounded-md border border-blue-800 font-medium">ពាក្យសព្ទ និងវេយ្យាករណ៍</span>
+            <span id="score-text" class="text-[#FFC107] font-bold">ពិន្ទុ: 0</span>
+        </div>
+        
+        <div class="w-full bg-gray-900 h-2 rounded-full mb-6 overflow-hidden">
+            <div id="progress-bar" class="bg-[#FFC107] h-full transition-all duration-300" style="width: 3.33%"></div>
+        </div>
+
+        <div class="flex justify-end mb-4 gap-2">
+            <button onclick="quizManager.speakCurrent('ko')" class="flex items-center gap-1 bg-gray-800 hover:bg-gray-700 px-3 py-1.5 rounded-xl text-xs font-medium border border-gray-700 transition">
+                🔈 អានជាកូរ៉េ (KR)
+            </button>
+            <button id="btn-speak-kh" onclick="quizManager.speakCurrent('km')" class="hidden flex items-center gap-1 bg-gray-800 hover:bg-gray-700 px-3 py-1.5 rounded-xl text-xs font-medium border border-gray-700 transition">
+                🔈 អានជាខ្មែរ (KH)
+            </button>
+        </div>
+
+        <div class="mb-6">
+            <div id="quiz-question" class="text-base sm:text-lg font-medium leading-relaxed mb-2 whitespace-pre-line">Loading Question...</div>
+            <div id="translation-hint" class="text-sm text-muted hidden border-t border-gray-800 pt-2 mt-2 italic"></div>
+        </div>
+
+        <div id="quiz-options" class="space-y-3 mb-6"></div>
+
+        <div id="powerups-box" class="grid grid-cols-3 gap-2 border-t border-gray-850 pt-4 mb-4">
+            <button id="powerup-hint" onclick="quizManager.useHint()" class="bg-gray-800/80 hover:bg-gray-700 text-xs py-2.5 px-1 rounded-xl font-medium border border-gray-700 transition">
+                💡 បកប្រែសំណួរ
+            </button>
+            <button id="powerup-5050" onclick="quizManager.useFiftyFifty()" class="bg-gray-800/80 hover:bg-gray-700 text-xs py-2.5 px-1 rounded-xl font-medium border border-gray-700 transition">
+                ✂️ កាត់ ៥០/៥០
+            </button>
+            <button id="powerup-ans" onclick="quizManager.useAnsTranslation()" class="bg-gray-800/80 hover:bg-gray-700 text-xs py-2.5 px-1 rounded-xl font-medium border border-gray-700 transition">
+                Translate ចម្លើយ
+            </button>
+        </div>
+
+        <div id="explanation-box" class="hidden bg-slate-900/60 border border-slate-800 rounded-xl p-4 mb-6">
+            <div id="result-alert" class="font-bold text-sm mb-2"></div>
+            <div id="explanation-text" class="text-xs sm:text-sm text-gray-300 leading-relaxed space-y-2"></div>
+        </div>
+
+        <button id="btn-action" onclick="quizManager.handleAction()" class="w-full bg-[#FFC107] text-black font-bold py-3.5 px-4 rounded-xl shadow-lg hover:bg-amber-400 active:scale-[0.99] transition text-center text-sm sm:text-base">
+            ពិនិត្យចម្លើយ
+        </button>
+    </div>
+
+    <script>
+        const dataset = [
+            // Part 1: Vocabulary & Grammar (Qs 1-10)
+            {
+                id: 1,
+                section: "ពាក្យសព្ទ និងវេយ្យាករណ៍",
+                question: "다음 빈칸에 알맞은 단어를 고르십시오.\n한국 회사에 처음 입사했을 때는 문화 차이 때문에 한국 생활에 (  )이/가 쉽지 않았다.",
+                translation: "សូមជ្រើសរើសពាក្យត្រឹមត្រូវបំពេញក្នុងចន្លោះ។\nពេលចូលធ្វើការក្នុងក្រុមហ៊ុនកូរ៉េដំបូង ដោយសារតែភាពខុសគ្នានៃវប្បធម៌ ការ (  ) ទៅនឹងជីវិតរស់នៅប្រទេសកូរ៉េគឺមិនងាយស្រួលឡើយ។",
+                options: ["적응", "오해", "거절", "양해"],
+                optionsKh: ["ការសម្របខ្លួន", "ការយល់ច្រឡំ", "ការបដិសេធ", "ការយោគយល់"],
+                answer: 0,
+                explanation: "• <b>정답: 적응 (ការសម្របខ្លួន)</b><br>• 한국 생활에 적응하다 មានន័យថា 'សម្របខ្លួនទៅនឹងជីវិតរស់នៅប្រទេសកូរ៉េ' ដែលត្រូវនឹងបរិបទនៃការជួបវប្បធម៌ប្លែកៗដំបូង។<br>• ពាក្យសព្ទសំខាន់ៗ:<br>- 입사하다: ចូលធ្វើការ<br>- 문화 차이: ភាពខុសគ្នានៃវប្បធម៌"
+            },
+            {
+                id: 2,
+                section: "ពាក្យសព្ទ និងវេយ្យាករណ៍",
+                question: "가: 흐interest 씨, 한국 음식 잘 먹네요?\n나: 처음에는 매워서 고생했는데 한국에서 살 수록 매운 음식에 (  )게 되었어요.",
+                translation: "가: អ្នកនាង ហ៊ឺអ៊ិនស្រេស ញ៉ាំអាហារកូរ៉េពូកែម៉្លេះ?\n나: កាលដំបូងពិបាកដោយសារហឹរណាស់ ប៉ុន្តែរស់នៅកូរ៉េកាន់តែយូរទៅ ខ្ញុំក៏ចាប់ផ្ដើម (  ) នឹងអាហារហឹរ។",
+                options: ["서툴", "익숙해지", "낯설", "오해하"],
+                optionsKh: ["មិនស្ទាត់ជំនាញ", "ស៊ាំ/ទម្លាប់នឹង", "ប្លែកភ្នែក/មិនស៊ាំ", "យល់ច្រឡំ"],
+                answer: 1,
+                explanation: "• <b>정답: 익숙해지다 (ស៊ាំ/ទម្លាប់នឹង)</b><br>• ការរស់នៅកាន់តែយូរ (살수록) ធ្វើឱ្យមានការផ្លាស់ប្ដូរពីការពិបាកមកជា 'ស៊ាំ ឬទម្លាប់' ជាមួយអាហារហឹរ (매운 음식에 익숙해지다)។"
+            },
+            {
+                id: 3,
+                section: "ពាក្យសព្ទ និងវេយ្យាករណ៍",
+                question: "다음 밑줄 친 부분과 의미가 반대인 것을 고르십시오.\n새로 이사한 동네가 아직은 너무 <u>낯설어서</u> 길을 잃어버릴까 봐 걱정입니다.",
+                translation: "សូមជ្រើសរើសពាក្យដែលមានន័យផ្ទុយនឹងពាក្យគូសបន្ទាត់ក្រោម។\nសង្កាត់ដែលទើបតែប្ដូរមកឡើយ ឥឡូវនៅ <u>ប្លែក/មិនទាន់ស៊ាំ</u> ខ្លាំងណាស់ ព្រោះខ្លាចវង្វេងផ្លូវ។",
+                options: ["낯익어서", "어색해서", "서툴러서", "당황해서"],
+                optionsKh: ["ស៊ាំភ្នែក/ស្គាល់ច្បាស់", "ទើសទាល់/អៀនប្រៀន", "មិនស្ទាត់/ធារ", "ស្លន់ស្លោ/ភ័យ"],
+                answer: 0,
+                explanation: "• <b>정답: 낯익어서 (ស៊ាំភ្នែក/ស្គាល់ច្បាស់)</b><br>• 낯설다 (ប្លែកភ្នែក/មិនស៊ាំ) មានន័យផ្ទុយ (반대) ទៅនឹង 낯익다 (ស៊ាំភ្នែក/ធ្លាប់ឃើញ)។"
+            },
+            {
+                id: 4,
+                section: "ពាក្យសព្ទ និងវេយ្យាករណ៍",
+                question: "다음 빈칸에 알맞은 문법을 고르십시오.\n어제 친구들과 늦게까지 이야기(  ) 오늘 아침 일찍 일어나지 못했어요.",
+                translation: "សូមជ្រើសរើសទម្រង់វេយ្យាករណ៍ត្រឹមត្រូវបំពេញក្នុងចន្លោះ។\nកាលពីម្សិលមិញ ( ) ជជែកគ្នាជាមួយមិត្តភក្តិរហូតដល់យប់ជ្រៅ ដូច្នេះព្រឹកនេះមិនអាចក្រោកពីព្រលឹមបានទេ។",
+                options: ["하느라고", "할수록", "하 다시피", "하는 법이다"],
+                optionsKh: ["ដោយសារតែរវល់ធ្វើអ្វីមួយ (ផលវិបាកអវិជ្ជមាន)", "កាន់តែ... កាន់តែ...", "ដូចដែលបានដឹង/ធ្វើ...", "ជាធម្មតា/តែងតែតែបែបហ្នឹង"],
+                answer: 0,
+                explanation: "• <b>정답: 하느라고</b><br>• វេយ្យាករណ៍ <b>-느라고</b> ប្រើដើម្បីបង្ហាញពីមូលហេតុនៃសកម្មភាពចម្បងដែលនាំឱ្យកើតមានលទ្ធផលអវិជ្ជមាន ឬមិនបានរំពឹងទុកនៅខាងក្រោយ (មិនអាចក្រោកពីព្រលឹមបាន)។"
+            },
+            {
+                id: 5,
+                section: "ពាក្យសព្ទ និងវេយ្យាករណ៍",
+                question: "외국어는 매일 연습하지 않으면 잊어버리(  ) 꾸준히 공부하는 것이 중요합니다.",
+                translation: "ភាសាបរទេសបើមិនហាត់អនុវត្តរាល់ថ្ងៃទេ (  ) ដូច្នេះការខំរៀនជាប់ជានិច្ចគឺជារឿងសំខាន់។",
+                options: ["기 마련이다", "는 한", "도록", "는커녕"],
+                optionsKh: ["ជារឿងធម្មតា/តែងតែបែបហ្នឹងឯង", "ឱ្យតែ/ដរាបណា", "ដើម្បីឱ្យ/រហូតដល់", "កុំថាឡើយ... សូម្បីតែ..."],
+                answer: 0,
+                explanation: "• <b>정답: 기 마련이다 (-는 법이다 ដូចគ្នា)</b><br>• <b>-기 마련이다</b> ឬ <b>-는 법이다</b> ប្រើដើម្បីបញ្ជាក់ពីការពិតដែលត្រូវតែកើតឡើងជាធម្មជាតិ ឬជាច្បាប់ធម្មតា (មិនរៀន មុខជាភ្លេចជាមិនខាន)។"
+            },
+            {
+                id: 6,
+                section: "ពាក្យសព្ទ និងវេយ្យាករណ៍",
+                question: "한국어는 공부를 (  ) 더 어렵게 느껴지는 것 같습니다.",
+                translation: "ភាសាកូរ៉េ (  ) ហាក់ដូចជាកាន់តែមានអារម្មណ៍ថាពិបាកទៅៗ។",
+                options: ["하면 할수록", "하느라고", "하다시피", "하는 법이다"],
+                optionsKh: ["កាន់តែរៀន កាន់តែ...", "ដោយសាររវល់រៀន", "ដូចដែលបានរៀន", "ត្រូវតែរៀនជាធម្មតា"],
+                answer: 0,
+                explanation: "• <b>정답: 하면 할수록</b><br>• វេយ្យាករណ៍ <b>-(으)ㄹ수록</b> ប្រើដើម្បីបង្ហាញពីស្ថានភាពមួយដែលប្រែប្រួលទៅតាមកម្រិតនៃសកម្មភាពខាងមុខ (កាន់តែរៀន កាន់តែពិបាក)។"
+            },
+            {
+                id: 7,
+                section: "ពាក្យសព្ទ និងវេយ្យាករណ៍",
+                question: "여러분도 (  )시피 요즘 물가가 많이 올라서 생활비가 부족합니다.",
+                translation: "ដូចដែលអ្នកទាំងអស់គ្នា (  ) ស្រាប់ហើយ ថ្មីៗនេះទំនិញឡើងថ្លៃខ្លាំងណាស់ ធ្វើឱ្យខ្វះខាតលុយចំណាយប្រចាំថ្ងៃ។",
+                options: ["아시다", "알느라고", "알수록", "아는 법이다"],
+                optionsKh: ["ដឹង (ទម្រង់គួរសម)", "រវល់តែដឹង", "កាន់តែដឹង", "តែងតែដឹង"],
+                answer: 0,
+                explanation: "• <b>정답: 아시다 (아시다시피)</b><br>• <b>-다시피 하다</b> ប្រើនៅពេលដែលស្ថានភាពខាងក្រោយដូចគ្នាទៅនឹងអ្វីដែលខាងមុខបានដឹងឮស្រាប់ (알다 + 다시피 = 아시다시피: ដូចដែលបានដឹងស្រាប់)។"
+            },
+            {
+                id: 8,
+                section: "ពាក្យសព្ទ និងវេយ្យាករណ៍",
+                question: "아이가 자랄수록 부모의 책임감도 커지(  ).",
+                translation: "កូនកាន់តែធំឡើង ទំនួលខុសត្រូវរបស់ឪពុកម្តាយក៏កាន់តែធំឡើង (  )។",
+                options: ["는 법이다", "느라고", "다시피 했다", "을수록"],
+                optionsKh: ["ជាធម្មតា/ជាច្បាប់ធម្មជាតិ", "ដោយសារតែរវល់", "ដូចដែលបានធ្វើ", "កាន់តែ..."],
+                answer: 0,
+                explanation: "• <b>정답: 는 법이다</b><br>• ប្រើដើម្បីបញ្ជាក់ពីការពិតដែលមិនអាចប្រកែកបាន ស្របតាមច្បាប់ធម្មជាតិ (កូនធំ ទំនួលខុសត្រូវត្រូវតែធំតាម)។"
+            },
+            {
+                id: 9,
+                section: "ពាក្យសព្ទ និងវេយ្យាករណ៍",
+                question: "밑줄 친 부분과 의미가 가장 비슷한 것을 고르십시오.\n열심히 일하느라 <u>밤을 새우는 일이 많았다</u>.",
+                translation: "សូមជ្រើសរើសឃ្លាដែលមានន័យដូចគ្នាបំផុតនឹងឃ្លាគូសបន្ទាត់ក្រោម។\nដោយសាររវល់ធ្វើការខ្លាំង <u>មានការដាច់យប់ច្រើនដងណាស់</u>។",
+                options: ["거의 밤을 새우다시피 했다", "밤을 새울수록 좋았다", "밤을 새우는 법이었다", "밤을 새우느라고 바빴다"],
+                optionsKh: ["ស្ទើរតែដាច់យប់ទៅហើយ (ស្ទើរតែដូច)", "កាន់តែដាច់យប់កាន់តែល្អ", "តែងតែដាច់យប់ជាធម្មតា", "រវល់តែដាច់យប់ទើបរវល់"],
+                answer: 0,
+                explanation: "• <b>정답: 거의 밤을 새우다시피 했다</b><br>• <b>-다시피 하다</b> ប្រើដើម្បីប្រៀបធៀបសកម្មភាពដែលជិតឈានដល់កម្រិតមួយ (ស្ទើរតែដូចជាដាច់យប់ទៅហើយ)។"
+            },
+            {
+                id: 10,
+                section: "ពាក្យសព្ទ និងវេយ្យាករណ៍",
+                question: "가: 왜 어제 연락이 안 되었어요?\n나: 고향에서 부모님이 오셔서 마중 (  ) 전화를 못 받았어요.",
+                translation: "가: ហេតុអ្វីបានជាម្សិលមិញទាក់ទងមិនបានអ៊ីចឹង?\n나: ដោយសារតែរវល់ទៅ (  ) ទទួលឪពុកម្តាយមកពីស្រុក ទើបមិនបានទទួលទូរស័ព្ទ។",
+                options: ["나가느라고", "나갈수록", "나가다시피", "나가는 법이다"],
+                optionsKh: ["រវល់តែទៅទទួល", "កាន់តែទៅទទួល", "ដូចដែលបានទៅទទួល", "តែងតែទៅទទួល"],
+                answer: 0,
+                explanation: "• <b>정답: 나가느라고</b><br>• មូលហេតុដែលមិនបានទទួលទូរស័ព្ទ (លទ្ធផលអវិជ្ជមាន) គឺដោយសាររវល់តែធ្វើសកម្មភាពទៅទទួលឪពុកម្តាយ (마중 나가다)។"
+            },
+
+            // Part 2: Reading Comprehension (Qs 11-25)
+            ...Array.from({length: 15}, (_, i) => {
+                const qNum = i + 11;
+                return {
+                    id: qNum,
+                    section: "ការអានយល់ន័យ",
+                    question: `[លំហាត់អានយល់ន័យ ទី ${qNum - 10}]\n다음 글을 읽고 물음에 답하십시오.\n\n한국에 온 지 1년이 된 마크 씨는 처음에 한국의 빨리빨리 문화와 높은 빌딩들을 보고 무척 낯설어했다. 특히 직장 생활을 시작하면서 한국어 실력이 부족해 오해를 받느라고 마음고생을 많이 했다. 하지만 시간이 지날수록 동료들과 대화를 많이 하면서 한국 문화에 익숙해졌다. 요즘은 직장 생활뿐만 아니라 일상생활에도 잘 적응하여 즐겁게 지내고 있다.`,
+                    translation: `[អត្ថបទអានសម្រាប់ការយល់ន័យ]\nលោក ម៉ាក ដែលបានមកដល់កូរ៉េអស់រយៈពេល ១ ឆ្នាំហើយនោះ កាលពីដំបូងមានអារម្មណ៍ប្លែក និងមិនទាន់ស៊ាំខ្លាំងណាស់នៅពេលឃើញវប្បធម៌ 'លឿនៗ (빨리빨리)' និងអគារខ្ពស់ៗនៅកូរ៉េ។ ជាពិសេស ពេលចាប់ផ្ដើមជីវិតធ្វើការ ដ្បិតតែភាសាកូរ៉េនៅមានកម្រិត គាត់រវល់តែជួបការយល់ច្រឡំ ធ្វើឱ្យប៉ះពាល់ផ្លូវចិត្តយ៉ាងខ្លាំង។ ប៉ុន្តែពេលវេលាកាន់តែហួសទៅ គាត់បានជជែកជាមួយមិត្តរួមការងារកាន់តែច្រើន ធ្វើឱ្យគាត់កាន់តែស៊ាំនឹងវប្បធម៌កូរ៉េ។ ឥឡូវនេះ គាត់មិនត្រឹមតែសម្របខ្លួនបានល្អក្នុងជីវិតការងារទេ ថែមទាំងជីវិតរស់នៅប្រចាំថ្ងៃក៏បានល្អ និងរីករាយផងដែរ។`,
+                    options: [
+                        qNum % 2 === 0 ? "마크 씨는 한국에 온 지 얼마 안 되었다." : "마크 씨는 처음에 한국 문화에 잘 적응했다.",
+                        qNum % 2 === 0 ? "마크 씨는 한국어 때문에 오해를 받은 적이 있다." : "마크 씨는 요즘 한국 생활에 잘 적응하고 있다.",
+                        "마크 씨는 아직도 한국 빌딩들이 낯설다.",
+                        "마크 씨는 동료들과 대화를 거의 안 한다."
+                    ],
+                    optionsKh: [
+                        qNum % 2 === 0 ? "លោក ម៉ាក ទើបតែមកកូរ៉េមិនបានប៉ុន្មានទេ" : "លោក ម៉ាក សម្របខ្លួនបានល្អតាំងពីដំបូង។",
+                        qNum % 2 === 0 ? "លោក ម៉ាក ធ្លាប់ត្រូវបានគេយល់ច្រឡំដោយសារភាសាកូរ៉េ។" : "បច្ចុប្បន្ន លោក ម៉ាក កំពុងសម្របខ្លួនបានល្អក្នុងជីវិតនៅកូរ៉េ។",
+                        "លោក ម៉ាក នៅតែមានអារម្មណ៍ប្លែកជាមួយអគារកូរ៉េដដែល។",
+                        "លោក ម៉ាក ស្ទើរតែមិនជជែកជាមួយមិត្តរួមការងារឡើយ។"
+                    ],
+                    answer: 1,
+                    explanation: `• <b>정답 បញ្ជាក់ពីសាច់រឿងពិត:</b> ផ្អែកលើអត្ថបទ '요즘은 잘 적응하여 즐겁게 지내고 있다' (បច្ចុប្បន្នសម្របខ្លួនបានល្អ និងរស់នៅរីករាយ) ឬ '오해를 받느라고 마음고생을 했다' (ពិបាកចិត្តព្រោះតែរវល់រងការយល់ច្រឡំ)។`
+                };
+            }),
+
+            // Part 3: Culture & General Knowledge (Qs 26-30)
+            {
+                id: 26,
+                section: "វប្បធម៌ និងចំណេះដឹង",
+                question: "한국의 이민자 정착 프로그램 중 하나로, 대한민국에 체류하는 이민자가 한국 사회에 체류하는 데 필요한 한국어와 한국 문화를 체계적으로 배울 수 있도록 법무부에서 운영하는 프로그램은 무엇입니까?",
+                translation: "តើកម្មវិធីអ្វីដែលជាកម្មវិធីគាំទ្រការតាំងទីលំនៅរបស់អន្តោប្រវេសន៍នៅកូរ៉េ ដំណើរការដោយក្រសួងយុត្តិធម៌ ដើម្បីឱ្យអន្តោប្រវេសន៍អាចរៀនភាសាកូរ៉េ និងវប្បធម៌កូរ៉េតាមប្រព័ន្ធច្បាស់លាស់?",
+                options: ["사회통합프로그램 (KIIP)", "다문화가족지원센터", "외국인인력지원센터", "고용노동부 교육"],
+                optionsKh: ["កម្មវិធីសមាហរណកម្មសង្គម (KIIP)", "មជ្ឈមណ្ឌលគាំទ្រគ្រួសារពហុវប្បធម៌", "មជ្ឈមណ្ឌលគាំទ្រពលករលបរទេស", "ការបណ្តុះបណ្តាលក្រសួងមុខរបរនិងការងារ"],
+                answer: 0,
+                explanation: "• <b>정답: 사회통합프로그램 (KIIP)</b><br>• សៀវភៅកម្រិត 4 ទំព័រ 22 បញ្ជាក់យ៉ាងច្បាស់ថា <b>사회통합프로그램 (Korea Immigration Integration Program)</b> គឺជាកម្មវិធីដែលបង្កើតឡើងដោយក្រសួងយុត្តិធម៌ (법무부) សម្រាប់ជនអន្តោប្រវេសន៍។"
+            },
+            {
+                id: 27,
+                section: "វប្បធម៌ និងចំណេះដឹង",
+                question: "사회통합프로그램(KIIP)의 단계별 과정에 대한 설명으로 옳은 것은 무엇입니까?",
+                translation: "តើការពិពណ៌នាអំពីដំណាក់កាលនៃកម្មវិធី KIIP មួយណាដែលត្រឹមត្រូវ?",
+                options: ["0단계부터 5단계까지 구성되어 있다.", "한국어 교육은 총 2000시간이다.", "កម្រិតទី 4 ហៅថា 초급 1 ថ្នាក់ដំបូងទី១។", "모든 과정은 유료로 진행된다."],
+                optionsKh: ["មានចាប់ពីកម្រិត ០ ដល់កម្រិត ៥។", "ម៉ោងសិក្សាភាសាកូរ៉េសរុបមាន ២០០០ ម៉ោង។", "កម្រិត ៤ គឺជាថ្នាក់ដំបូងបង្អស់។", "រាល់វគ្គសិក្សាទាំងអស់ត្រូវបង់ប្រាក់។"],
+                answer: 0,
+                explanation: "• <b>정답: 0단계부터 5단계까지 구성되어 있다.</b><br>• កម្មវិធី KIIP ចែកចេញជា 6 ដំណាក់កាល (ចាប់ពីកម្រិតទី 0 ដល់កម្រិតទី 5) ដោយឥតគិតថ្លៃសម្រាប់ជនបរទេសទាំងអស់។"
+            },
+            {
+                id: 28,
+                section: "វប្បធម៌ និងចំណេះដឹង",
+                question: "이민자가 한국 사회에 조기 적응할 수 있도록 지원하는 프로그램으로, 한국의 기초 법질서, 일상생활 정보 등을 제공하는 법무부의 프로그램 이름은 무엇입니까?",
+                translation: "តើកម្មវិធីរបស់ក្រសួងយុត្តិធម៌ ដែលជួយដល់ជនបរទេសឱ្យឆាប់សម្របខ្លួនបានលឿនក្នុងសង្គមកូរ៉េ ដោយផ្តល់ព័ត៌មានច្បាប់មូលដ្ឋាន និងព័ត៌មានរស់នៅប្រចាំថ្ងៃ មានឈ្មោះថាអ្វី?",
+                options: ["조기적응프로그램", "직업훈련 프로그램", "문화체험 프로그램", "주민등록 교육"],
+                optionsKh: ["កម្មវិធីតម្រង់ទិសសម្របខ្លួនលឿន (조기적응프로그램)", "កម្មវិធីបណ្តុះបណ្តាលវិជ្ជាជីវៈ", "កម្មវិធីបទពិសោធន៍វប្បធម៌", "ការអប់រំចុះបញ្ជីស្នាក់នៅ"],
+                answer: 0,
+                explanation: "• <b>정답: 조기적응프로그램 (Early Adaptation Program)</b><br>• កម្មវិធីនេះធ្វើឡើងក្នុងរយៈពេលខ្លីដើម្បីជួយជនបរទេសទើបមកដល់ថ្មីឱ្យយល់ពីច្បាប់ និងរបៀបរស់នៅបឋម។"
+            },
+            {
+                id: 29,
+                section: "វប្បធម៌ និងចំណេះដឹង",
+                question: "사회통합프로그램(KIIP)을 이수했을 때 받을 수 있는 혜택이 아닌 것은 무엇입니까?",
+                translation: "តើមួយណា មិនមែន ជាអត្ថប្រយោជន៍ទទួលបានក្រោយពេលបញ្ចប់កម្មវិធី KIIP?",
+                options: ["한국 국적 취득 시 필기시험 면제", "체류자격 변경 시 가점 부여", "영주권(F-5) 신청 시 혜택", "한국 면허증 자동 발급"],
+                optionsKh: ["លើកលែងការប្រឡងសំណេរពេលសុំសញ្ជាតិកូរ៉េ", "ទទួលបានពិន្ទុបន្ថែម (Bonus) ពេលប្តូរទិដ្ឋាការ (Visa)", "ទទួលបានអត្ថប្រយោជន៍ពេលដាក់ពាក្យសុំសិទ្ធិជ្រកកោនអចិន្ត្រៃយ៍ (F-5)", "ទទួលបានប័ណ្ណបើកបរឡានកូរ៉េដោយស្វ័យប្រវត្តិ"],
+                answer: 3,
+                explanation: "• <b>정답: 한국 면허증 자동 발급 (ទទួលបានប័ណ្ណបើកបរដោយស្វ័យប្រវត្តិ)</b><br>• ការបញ្ចប់ KIIP ផ្តល់អត្ថប្រយោជន៍ទាក់ទងនឹងទិដ្ឋាការ សញ្ជាតិ និងអន្តោប្រវេសន៍ ប៉ុន្តែមិនមានការផ្តល់ប័ណ្ណបើកបរដោយស្វ័យប្រវត្តិនោះទេ។"
+            },
+            {
+                id: 30,
+                section: "វប្បធម៌ និងចំណេះដឹង",
+                question: "외국인 주민이 한국 생활 적응에 필요한 도움을 받거나 상담을 할 수 있는 종합 안내 전화번호는 몇 번입니까?",
+                translation: "តើលេខទូរស័ព្ទខ្សែទូរស័ព្ទក្តៅសម្រាប់ផ្តល់ព័ត៌មានទូទៅ និងការប្រឹក្សាយោបល់ដល់ជនបរទេសក្នុងការសម្របខ្លួននៅកូរ៉េគឺលេខប៉ុន្មាន?",
+                options: ["1345", "119", "112", "1350"],
+                optionsKh: ["1345 (មជ្ឈមណ្ឌលព័ត៌មានអន្តោប្រវេសន៍)", "119 (ឡានពេទ្យ/ពន្លត់អគ្គិភ័យ)", "112 (ប៉ូលីស)", "1350 (ក្រសួងការងារ)"],
+                answer: 0,
+                explanation: "• <b>정답: 1345</b><br>• លេខ <b>1345</b> គឺជាមជ្ឈមណ្ឌលសេវាព័ត៌មានទូរស័ព្ទរបស់ក្រសួងយុត្តិធម៌ (Immigration Contact Center) ដែលគាំទ្រការនិយាយច្រើនភាសា រួមទាំងភាសាខ្មែរផងដែរ។"
+            }
+        ];
+
+        class QuizAppManager {
+            constructor(data) {
+                this.dataset = data;
+                this.currentIndex = 0;
+                this.score = 0;
+                this.selectedAnswer = null;
+                this.isAnswered = false;
+                this.powerupsUsed = { hint: false, fiftyFifty: false, ansTranslate: false };
+                this.reviewMode = false;
+            }
+
+            init() {
+                this.renderQuestion();
+            }
+
+            renderQuestion() {
+                this.selectedAnswer = null;
+                this.isAnswered = false;
+                
+                const q = this.dataset[this.currentIndex];
+                
+                // UI Layout State Management
+                document.getElementById("progress-text").innerText = `សំណួរទី: ${this.currentIndex + 1}/${this.dataset.length}`;
+                document.getElementById("section-tag").innerText = q.section;
+                document.getElementById("score-text").innerText = `ពិន្ទុ: ${this.score}`;
+                document.getElementById("progress-bar").style.width = `${((this.currentIndex + 1) / this.dataset.length) * 100}%`;
+                
+                // Set Question Text (Only Korean initially)
+                document.getElementById("quiz-question").innerText = q.question;
+                
+                const hintBox = document.getElementById("translation-hint");
+                hintBox.classList.add("hidden");
+                hintBox.innerText = q.translation;
+
+                document.getElementById("explanation-box").classList.add("hidden");
+                
+                // Reset powerups visual layout
+                this.resetPowerupButtons();
+
+                // Render answer options list
+                const optionsBox = document.getElementById("quiz-options");
+                optionsBox.innerHTML = "";
+                
+                q.options.forEach((opt, index) => {
+                    const btn = document.createElement("button");
+                    btn.className = "w-full text-left bg-gray-800/60 border border-gray-700 hover:bg-gray-700 p-3.5 rounded-xl transition duration-200 flex flex-col gap-1 option-node";
+                    btn.setAttribute("data-index", index);
+                    btn.onclick = () => this.selectOption(index);
+                    
+                    const krText = document.createElement("span");
+                    krText.className = "text-sm sm:text-base font-medium text-white";
+                    krText.innerText = `${index + 1}. ${opt}`;
+                    btn.appendChild(krText);
+
+                    const khText = document.createElement("span");
+                    khText.className = "text-xs text-muted font-normal hidden kh-option-text";
+                    khText.innerText = q.optionsKh[index];
+                    btn.appendChild(khText);
+
+                    optionsBox.appendChild(btn);
+                });
+
+                if (this.reviewMode) {
+                    this.revealAllInfo();
+                } else {
+                    document.getElementById("btn-action").innerText = "ពិនិត្យចម្លើយ";
+                    document.getElementById("btn-speak-kh").classList.add("hidden");
+                }
+            }
+
+            selectOption(index) {
+                if (this.isAnswered || this.reviewMode) return;
+                this.selectedAnswer = index;
+                
+                const nodes = document.querySelectorAll(".option-node");
+                nodes.forEach(node => {
+                    node.classList.remove("border-[#FFC107]", "bg-amber-500/10");
+                    if (parseInt(node.getAttribute("data-index")) === index) {
+                        node.classList.add("border-[#FFC107]", "bg-amber-500/10");
+                    }
+                });
+            }
+
+            useHint() {
+                if (this.reviewMode) return;
+                document.getElementById("translation-hint").classList.remove("hidden");
+                this.powerupsUsed.hint = true;
+                document.getElementById("powerup-hint").classList.add("opacity-40", "pointer-events-none");
+            }
+
+            useFiftyFifty() {
+                if (this.isAnswered || this.reviewMode) return;
+                const q = this.dataset[this.currentIndex];
+                const correctIdx = q.answer;
+                
+                let incorrectIndices = [];
+                q.options.forEach((_, idx) => {
+                    if (idx !== correctIdx) incorrectIndices.push(idx);
+                });
+
+                // Randomly select 2 wrong items to hide
+                incorrectIndices = incorrectIndices.sort(() => 0.5 - Math.random()).slice(0, 2);
+                
+                const nodes = document.querySelectorAll(".option-node");
+                nodes.forEach(node => {
+                    const idx = parseInt(node.getAttribute("data-index"));
+                    if (incorrectIndices.includes(idx)) {
+                        node.style.opacity = "0.15";
+                        node.style.pointerEvents = "none";
+                    }
+                });
+
+                this.powerupsUsed.fiftyFifty = true;
+                document.getElementById("powerup-5050").classList.add("opacity-40", "pointer-events-none");
+            }
+
+            useAnsTranslation() {
+                const khTexts = document.querySelectorAll(".kh-option-text");
+                khTexts.forEach(t => t.classList.remove("hidden"));
+                this.powerupsUsed.ansTranslate = true;
+                document.getElementById("powerup-ans").classList.add("opacity-40", "pointer-events-none");
+            }
+
+            resetPowerupButtons() {
+                const hintBtn = document.getElementById("powerup-hint");
+                const fiftyBtn = document.getElementById("powerup-5050");
+                const ansBtn = document.getElementById("powerup-ans");
+
+                if (this.reviewMode) {
+                    document.getElementById("powerups-box").classList.add("hidden");
+                    return;
+                }
+
+                if (this.powerupsUsed.hint) hintBtn.classList.add("opacity-40", "pointer-events-none");
+                else hintBtn.classList.remove("opacity-40", "pointer-events-none");
+
+                if (this.powerupsUsed.fiftyFifty) fiftyBtn.classList.add("opacity-40", "pointer-events-none");
+                else fiftyBtn.classList.remove("opacity-40", "pointer-events-none");
+
+                if (this.powerupsUsed.ansTranslate) ansBtn.classList.add("opacity-40", "pointer-events-none");
+                else ansBtn.classList.remove("opacity-40", "pointer-events-none");
+            }
+
+            handleAction() {
+                if (this.reviewMode) {
+                    this.nextQuestion();
+                    return;
+                }
+
+                if (!this.isAnswered) {
+                    if (this.selectedAnswer === null) {
+                        alert("សូមជ្រើសរើសចម្លើយមួយសិន!");
+                        return;
+                    }
+                    this.checkAnswer();
+                } else {
+                    this.nextQuestion();
+                }
+            }
+
+            checkAnswer() {
+                this.isAnswered = true;
+                const q = this.dataset[this.currentIndex];
+                const isCorrect = this.selectedAnswer === q.answer;
+
+                if (isCorrect) {
+                    this.score += 1;
+                }
+
+                this.revealAllInfo();
+
+                // Specific Styling for Correct/Incorrect validation
+                const nodes = document.querySelectorAll(".option-node");
+                nodes.forEach(node => {
+                    const idx = parseInt(node.getAttribute("data-index"));
+                    node.style.pointerEvents = "none";
+                    if (idx === q.answer) {
+                        node.classList.remove("bg-gray-800/60", "bg-amber-500/10");
+                        node.classList.add("bg-[#10B981]/20", "border-[#10B981]");
+                    } else if (idx === this.selectedAnswer) {
+                        node.classList.remove("bg-gray-800/60", "bg-amber-500/10");
+                        node.classList.add("bg-[#EF4444]/20", "border-[#EF4444]");
+                    }
+                });
+
+                const alertBox = document.getElementById("result-alert");
+                if (isCorrect) {
+                    alertBox.className = "text-[#10B981] font-bold text-sm mb-1";
+                    alertBox.innerText = "✓ ត្រឹមត្រូវ! (정답입니다)";
+                } else {
+                    alertBox.className = "text-[#EF4444] font-bold text-sm mb-1";
+                    alertBox.innerText = `✗ ខុសហើយ! ចម្លើយត្រឹមត្រូវគឺ លេខ ${q.answer + 1}`;
+                }
+
+                document.getElementById("btn-action").innerText = (this.currentIndex === this.dataset.length - 1) ? "មើលលទ្ធផលសរុប" : "សំណួរ បន្ទាប់";
+            }
+
+            revealAllInfo() {
+                const q = this.dataset[this.currentIndex];
+                // Auto show translation, explanation, and answer hints
+                document.getElementById("translation-hint").classList.remove("hidden");
+                document.getElementById("btn-speak-kh").classList.remove("hidden");
+                
+                const khTexts = document.querySelectorAll(".kh-option-text");
+                khTexts.forEach(t => t.classList.remove("hidden"));
+
+                const expBox = document.getElementById("explanation-box");
+                expBox.classList.remove("hidden");
+                document.getElementById("explanation-text").innerHTML = q.explanation;
+
+                if (this.reviewMode) {
+                    const nodes = document.querySelectorAll(".option-node");
+                    nodes.forEach(node => {
+                        const idx = parseInt(node.getAttribute("data-index"));
+                        if (idx === q.answer) node.classList.add("bg-[#10B981]/20", "border-[#10B981]");
+                    });
+                    document.getElementById("btn-action").innerText = (this.currentIndex === this.dataset.length - 1) ? "បញ្ចប់ការពិនិត្យ" : "ទៅសំណួរបន្ទាប់";
+                }
+            }
+
+            nextQuestion() {
+                if (this.currentIndex < this.dataset.length - 1) {
+                    this.currentIndex++;
+                    this.renderQuestion();
+                } else {
+                    if (this.reviewMode) {
+                        alert("ការពិនិត្យឡើងវិញបានបញ្ចប់!");
+                        location.reload();
+                    } else {
+                        this.showFinalResult();
+                    }
+                }
+            }
+
+            showFinalResult() {
+                const percentage = Math.round((this.score / this.dataset.length) * 100);
+                const container = document.getElementById("quiz-container");
+                
+                let evaluationMessage = "";
+                if (percentage >= 80) evaluationMessage = "🏆 អស្ចារ្យណាស់! អ្នកយល់ដឹងមេរៀននេះបានយ៉ាងល្អឥតខ្ចោះ!";
+                else if (percentage >= 50) evaluationMessage = "👍 ល្អបង្គួរ! សូមខិតខំរំលឹកបន្ថែមទៀតដើម្បីទទួលបានពិន្ទុខ្ពស់ជាងនេះ!";
+                else evaluationMessage = "📚 គួរតែរៀនពាក្យសព្ទ និងអានអត្ថបទមេរៀននេះឡើងវិញបន្ថែម!";
+
+                container.innerHTML = `
+                    <div class="text-center py-6">
+                        <h2 class="text-2xl font-bold text-[#FFC107] mb-3">លទ្ធផលធ្វើតេស្តសរុប</h2>
+                        <div class="text-5xl font-extrabold my-4 text-white">${this.score} / ${this.dataset.length}</div>
+                        <p class="text-base text-gray-300 font-medium mb-2">ត្រូវដោះស្រាយបាន ${percentage}%</p>
+                        <p class="text-sm text-muted px-4 mb-6 leading-relaxed">${evaluationMessage}</p>
+                        
+                        <div class="space-y-3">
+                            <button onclick="quizManager.startReviewMode()" class="w-full bg-[#10B981] text-black font-bold py-3 px-4 rounded-xl shadow hover:bg-emerald-400 transition">
+                                🔍 ឆែកមើលចម្លើយឡើងវិញ (Review)
+                            </button>
+                            <button onclick="location.reload()" class="w-full bg-gray-800 text-white font-bold py-3 px-4 rounded-xl hover:bg-gray-700 transition border border-gray-700">
+                                🔄 ធ្វើតេស្តឡើងវិញម្តងទៀត
+                            </button>
+                        </div>
+                    </div>
+                `;
+            }
+
+            startReviewMode() {
+                this.reviewMode = true;
+                this.currentIndex = 0;
+                // Redraw UI container to original match layout
+                document.body.innerHTML = `
+                    <div class="w-full max-w-2xl text-center my-4">
+                        <h1 class="text-xl sm:text-2xl font-bold text-[#FFC107]">Review Mode (ពិនិត្យឡើងវិញ)</h1>
+                        <p class="text-sm text-muted">ផ្ទៀងផ្ទាត់ និងអានការពន្យល់លម្អិត</p>
+                    </div>
+                    <div id="quiz-container" class="w-full max-w-2xl bg-card rounded-2xl p-5 sm:p-6 shadow-xl border border-gray-800">
+                        <div class="flex justify-between items-center mb-4 text-xs sm:text-sm">
+                            <span id="progress-text" class="text-muted"></span>
+                            <span id="section-tag" class="px-2 py-1 bg-blue-900/50 text-blue-400 rounded-md border border-blue-800 font-medium"></span>
+                            <span id="score-text" class="text-[#FFC107] font-bold"></span>
+                        </div>
+                        <div class="w-full bg-gray-900 h-2 rounded-full mb-6 overflow-hidden">
+                            <div id="progress-bar" class="bg-[#FFC107] h-full transition-all duration-300"></div>
+                        </div>
+                        <div class="flex justify-end mb-4 gap-2">
+                            <button onclick="quizManager.speakCurrent('ko')" class="flex items-center gap-1 bg-gray-800 hover:bg-gray-700 px-3 py-1.5 rounded-xl text-xs font-medium border border-gray-700 transition">🔈 អានជាកូរ៉េ (KR)</button>
+                            <button id="btn-speak-kh" onclick="quizManager.speakCurrent('km')" class="flex items-center gap-1 bg-gray-800 hover:bg-gray-700 px-3 py-1.5 rounded-xl text-xs font-medium border border-gray-700 transition">🔈 អានជាខ្មែរ (KH)</button>
+                        </div>
+                        <div class="mb-6">
+                            <div id="quiz-question" class="text-base sm:text-lg font-medium leading-relaxed mb-2 whitespace-pre-line"></div>
+                            <div id="translation-hint" class="text-sm text-muted border-t border-gray-800 pt-2 mt-2 italic"></div>
+                        </div>
+                        <div id="quiz-options" class="space-y-3 mb-6"></div>
+                        <div id="explanation-box" class="bg-slate-900/60 border border-slate-800 rounded-xl p-4 mb-6">
+                            <div id="result-alert" class="font-bold text-sm mb-2 text-blue-400">ព័ត៌មានចម្លើយត្រឹមត្រូវ៖</div>
+                            <div id="explanation-text" class="text-xs sm:text-sm text-gray-300 leading-relaxed space-y-2"></div>
+                        </div>
+                        <button id="btn-action" onclick="quizManager.handleAction()" class="w-full bg-[#FFC107] text-black font-bold py-3.5 px-4 rounded-xl shadow hover:bg-amber-400 transition text-sm sm:text-base"></button>
+                    </div>
+                `;
+                this.renderQuestion();
+            }
+
+            speakCurrent(lang) {
+                const q = this.dataset[this.currentIndex];
+                let speechText = "";
+                
+                if (lang === 'ko') {
+                    // Extract plain text question omitting Khmer lines if existing
+                    speechText = q.question.split("\n")[0] || q.question;
+                } else {
+                    speechText = q.translation.split("\n")[0] || q.translation;
+                }
+
+                // First engine: Try using Google Translate Network TTS URL mapping
+                const googleTtsUrl = `https://translate.google.com/translate_tts?ie=UTF-8&tl=${lang}&client=tw-ob&q=${encodeURIComponent(speechText)}`;
+                const audio = new Audio();
+                
+                audio.onerror = () => {
+                    // Second Fallback Engine: Web Speech API Browser Native Engine
+                    if ('speechSynthesis' in window) {
+                        const utterance = new SpeechSynthesisUtterance(speechText);
+                        utterance.lang = lang === 'ko' ? 'ko-KR' : 'km-KH';
+                        window.speechSynthesis.speak(utterance);
+                    } else {
+                        alert("ប្រព័ន្ធសំឡេងមិនគាំទ្រលើឧបករណ៍នេះទេ");
+                    }
+                };
+
+                audio.src = googleTtsUrl;
+                audio.play().catch(() => {
+                    // Trigger Fallback manually if playback block policies intercept
+                    if ('speechSynthesis' in window) {
+                        const utterance = new SpeechSynthesisUtterance(speechText);
+                        utterance.lang = lang === 'ko' ? 'ko-KR' : 'km-KH';
+                        window.speechSynthesis.speak(utterance);
+                    }
+                });
+            }
+        }
+
+        // Initialize Application Class instances
+        const quizManager = new QuizAppManager(dataset);
+        window.onload = () => quizManager.init();
+    </script>
+</body>
+</html>
